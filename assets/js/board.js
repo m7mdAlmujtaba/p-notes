@@ -4,9 +4,45 @@ const Board = {
     currentBoard: null,
     currentBoardName: null,
     autoSaveTimer: null,
+    sidebarCollapsed: false,
     
     init() {
         this.loadProjectsList();
+        this.initSidebar();
+    },
+    
+    initSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleBtn = document.getElementById('toggleSidebarBtn');
+        const collapseBtn = document.getElementById('collapseSidebar');
+        
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            });
+        }
+        
+        if (collapseBtn) {
+            collapseBtn.addEventListener('click', () => {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            });
+        }
+        
+        if (overlay) {
+            overlay.addEventListener('click', () => {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            });
+        }
+        
+        // Check local storage for sidebar state
+        const savedState = localStorage.getItem('sidebarCollapsed');
+        if (savedState === 'true' && window.innerWidth < 1024) {
+            sidebar.classList.add('-translate-x-full');
+        }
     },
     
     async loadProjectsList() {
@@ -32,21 +68,73 @@ const Board = {
             return;
         }
         
-        projectsList.innerHTML = boards.map(board => `
-            <div class="board-item group flex items-center justify-between p-2.5 rounded-xl cursor-pointer ${board.filename === this.currentBoard ? 'active' : ''}" 
-                 data-board="${board.filename}">
-                <div class="flex items-center gap-2.5 truncate flex-1" onclick="Board.loadBoard('${board.filename}')">
-                    <i class="fa-regular fa-file-lines text-stone-400"></i>
-                    <div class="flex-1 truncate">
-                        <div class="text-sm font-medium truncate">${board.name.replace(/_\d+$/, '')}</div>
-                        <div class="text-xs text-stone-400">${board.noteCount || 0} notes · ${Utils.formatDate(board.modified)}</div>
-                    </div>
-                </div>
-                <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <i class="fa-regular fa-trash-can text-stone-400 hover:text-rose-500 text-sm p-1.5 rounded-lg hover:bg-rose-50 cursor-pointer" onclick="Board.deleteBoard('${board.filename}', event)"></i>
-                </div>
-            </div>
-        `).join('');
+        projectsList.innerHTML = '';
+        
+        boards.forEach(board => {
+            const isActive = board.filename === this.currentBoard;
+            const item = Templates.renderProjectItem(board, isActive, {
+                onLoad: (filename) => this.loadBoard(filename),
+                onRename: (filename, currentName) => this.renameBoard(filename, currentName),
+                onDelete: (filename, event) => this.deleteBoard(filename, event)
+            });
+            
+            if (item) {
+                projectsList.appendChild(item);
+            }
+        });
+    },
+    
+    async renameBoard(filename, currentName) {
+        Modal.showPrompt({
+            title: 'Rename project',
+            defaultValue: currentName,
+            placeholder: 'project name',
+            onConfirm: async (newName) => {
+                if (!newName || newName === currentName) return;
+                
+                // This would need a server endpoint to rename the file
+                // For now, we'll simulate it by creating a new file and deleting the old one
+                const sanitizedName = Utils.sanitizeFilename(newName);
+                
+                try {
+                    // Create new board with same content
+                    const response = await fetch(`api.php?action=load&board=${encodeURIComponent(filename)}`);
+                    const notes = await response.json();
+                    
+                    const createResponse = await fetch('api.php?action=create', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: sanitizedName })
+                    });
+                    
+                    const createResult = await createResponse.json();
+                    
+                    if (createResult.success) {
+                        // Save the old notes to new board
+                        await fetch(`api.php?action=save&board=${encodeURIComponent(createResult.filename)}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(notes)
+                        });
+                        
+                        // Delete old board
+                        await fetch(`api.php?action=delete&board=${encodeURIComponent(filename)}`, {
+                            method: 'DELETE'
+                        });
+                        
+                        if (this.currentBoard === filename) {
+                            await this.loadBoard(createResult.filename);
+                        }
+                        
+                        await this.loadProjectsList();
+                        Utils.showToast('Project renamed successfully');
+                    }
+                } catch (error) {
+                    console.error('Failed to rename:', error);
+                    Utils.showToast('Failed to rename project', 'error');
+                }
+            }
+        });
     },
     
     async loadBoard(filename) {
@@ -79,6 +167,12 @@ const Board = {
             
             // Refresh projects list
             this.loadProjectsList();
+            
+            // Close sidebar on mobile
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar')?.classList.add('-translate-x-full');
+                document.getElementById('sidebarOverlay')?.classList.add('hidden');
+            }
             
         } catch (error) {
             console.error('Failed to load board:', error);

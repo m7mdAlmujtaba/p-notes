@@ -97,3 +97,81 @@
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
+
+/* Add to existing style.css */
+
+/* Sidebar transitions */
+#sidebar {
+    transition: transform 0.3s ease-in-out;
+}
+
+#sidebar.-translate-x-full {
+    transform: translateX(-100%);
+}
+
+@media (min-width: 1024px) {
+    #sidebar.-translate-x-full {
+        transform: translateX(0);
+    }
+}
+
+/* Mobile sidebar overlay */
+#sidebarOverlay {
+    transition: opacity 0.3s ease-in-out;
+}
+
+/* Project item styles */
+.board-item {
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.board-item:hover {
+    background-color: #f5f5f4;
+    border-left-color: #94a3b8;
+}
+
+.board-item.active {
+    background-color: #eff6ff;
+    border-left-color: #3b82f6;
+}
+
+/* Animation for modal */
+#modal .bg-white {
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Toast notifications */
+.toast {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+    animation: toastSlideIn 0.3s ease;
+    z-index: 100;
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}

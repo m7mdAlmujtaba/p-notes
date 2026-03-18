@@ -1,0 +1,99 @@
+/* Custom scrollbar for sidebar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #d4d4d4;
+    border-radius: 20px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #a3a3a3;
+}
+
+/* Note card animations */
+.note-card {
+    transition: all 0.2s ease;
+    animation: fadeIn 0.3s ease;
+}
+
+.note-card:hover {
+    transform: translateY(-2px);
+}
+
+.note-card.dragging {
+    opacity: 0.5;
+    transform: scale(0.98) rotate(0.5deg);
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+}
+
+/* Drag and drop indicators */
+.drag-over {
+    outline: 2px dashed #3b82f6;
+    outline-offset: 4px;
+    background-color: #eff6ff;
+    transition: all 0.1s;
+}
+
+.nested-item.dragging {
+    opacity: 0.4;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+}
+
+/* Editable text */
+.editable-text {
+    border-bottom: 1px dashed #d4d4d4;
+    cursor: text;
+    transition: border-color 0.2s;
+}
+
+.editable-text:focus {
+    border-bottom: 2px solid #3b82f6;
+    outline: none;
+    background: transparent;
+}
+
+/* Board item styles */
+.board-item {
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.board-item:hover {
+    background-color: #f5f5f4;
+    border-left-color: #94a3b8;
+}
+
+.board-item.active {
+    background-color: #eff6ff;
+    border-left-color: #3b82f6;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Button styles */
+.btn-icon {
+    @apply w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center transition-colors;
+}
+
+/* Glass morphism */
+.glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
